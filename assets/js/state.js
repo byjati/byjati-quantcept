@@ -9,10 +9,13 @@
     HYPE_USDT: { price: 65.09,    minNotional: 5,  hype: 92, dec: 4, src: "DEF", lastUpdate: 0 },
     BTC_USDT:  { price: 44937.72, minNotional: 15, hype: 58, dec: 2, src: "DEF", lastUpdate: 0 },
     ETH_USDT:  { price: 1482.62,  minNotional: 10, hype: 61, dec: 2, src: "DEF", lastUpdate: 0 },
-    SOL_USDT:  { price: 57.78,    minNotional: 5,  hype: 76, dec: 2, src: "DEF", lastUpdate: 0 }
+    SOL_USDT:  { price: 57.78,    minNotional: 5,  hype: 76, dec: 2, src: "DEF", lastUpdate: 0 },
+    ZEC_USDT:  { price: 42.50,    minNotional: 5,  hype: 70, dec: 2, src: "DEF", lastUpdate: 0 }
   };
 
   const state = {
+    activePage: "home",
+    pnlRange: "daily",
     activePair: "HYPE_USDT",
     timeframe: "15m",
     feedMode: "LIVE",

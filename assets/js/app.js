@@ -221,14 +221,15 @@ const { DML_CAP_IDR, DML_WARN_IDR, FEE_ROUNDTRIP, STORAGE_KEY, PAIRS, state } = 
 
         try {
           const cg = await safeFetchJSON(
-            "https://api.coingecko.com/api/v3/simple/price?ids=hyperliquid,bitcoin,ethereum,solana&vs_currencies=usd",
+            "https://api.coingecko.com/api/v3/simple/price?ids=hyperliquid,bitcoin,ethereum,solana,zcash&vs_currencies=usd",
             3500
           );
           const map = [
             ["HYPE_USDT", cg && cg.hyperliquid && cg.hyperliquid.usd],
             ["BTC_USDT",  cg && cg.bitcoin && cg.bitcoin.usd],
             ["ETH_USDT",  cg && cg.ethereum && cg.ethereum.usd],
-            ["SOL_USDT",  cg && cg.solana && cg.solana.usd]
+            ["SOL_USDT",  cg && cg.solana && cg.solana.usd],
+            ["ZEC_USDT",  cg && cg.zcash && cg.zcash.usd]
           ];
           let pxUpdated = 0;
           map.forEach(([k, val]) => {
@@ -413,6 +414,7 @@ const { DML_CAP_IDR, DML_WARN_IDR, FEE_ROUNDTRIP, STORAGE_KEY, PAIRS, state } = 
         if (netIDR >= 0) state.wins += 1;
 
         state.history.unshift({
+          ts: Date.now(),
           time: new Date().toLocaleTimeString("id-ID", { hour12: false }),
           pair: p.pair,
           side: p.side,
@@ -587,19 +589,21 @@ const { DML_CAP_IDR, DML_WARN_IDR, FEE_ROUNDTRIP, STORAGE_KEY, PAIRS, state } = 
         const binanceMap = {
           BTC_USDT: "BTCUSDT",
           ETH_USDT: "ETHUSDT",
-          SOL_USDT: "SOLUSDT"
+          SOL_USDT: "SOLUSDT",
+          ZEC_USDT: "ZECUSDT"
         };
         const cgIds = {
           HYPE_USDT: "hyperliquid",
           BTC_USDT: "bitcoin",
           ETH_USDT: "ethereum",
-          SOL_USDT: "solana"
+          SOL_USDT: "solana",
+          ZEC_USDT: "zcash"
         };
 
         let cgData = {};
         try {
           cgData = await safeFetchJSON(
-            "https://api.coingecko.com/api/v3/simple/price?ids=hyperliquid,bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true",
+            "https://api.coingecko.com/api/v3/simple/price?ids=hyperliquid,bitcoin,ethereum,solana,zcash&vs_currencies=usd&include_24hr_change=true",
             3200
           );
         } catch (_) {}
@@ -1120,9 +1124,9 @@ const { DML_CAP_IDR, DML_WARN_IDR, FEE_ROUNDTRIP, STORAGE_KEY, PAIRS, state } = 
 
       async function syncAllExchangesFutures(notify) {
         const pairs = Object.keys(PAIRS);
-        const binanceSym = { BTC_USDT: "BTCUSDT", ETH_USDT: "ETHUSDT", SOL_USDT: "SOLUSDT" };
-        const okxInst = { BTC_USDT: "BTC-USDT-SWAP", ETH_USDT: "ETH-USDT-SWAP", SOL_USDT: "SOL-USDT-SWAP" };
-        const cbProd = { BTC_USDT: "BTC-PERP", ETH_USDT: "ETH-PERP", SOL_USDT: "SOL-PERP" };
+        const binanceSym = { BTC_USDT: "BTCUSDT", ETH_USDT: "ETHUSDT", SOL_USDT: "SOLUSDT", ZEC_USDT: "ZECUSDT" };
+        const okxInst = { BTC_USDT: "BTC-USDT-SWAP", ETH_USDT: "ETH-USDT-SWAP", SOL_USDT: "SOL-USDT-SWAP", ZEC_USDT: "ZEC-USDT-SWAP" };
+        const cbProd = { BTC_USDT: "BTC-PERP", ETH_USDT: "ETH-PERP", SOL_USDT: "SOL-PERP", ZEC_USDT: "ZEC-PERP" };
 
         await Promise.all(pairs.map(async (pair) => {
           try {
@@ -1183,7 +1187,7 @@ const { DML_CAP_IDR, DML_WARN_IDR, FEE_ROUNDTRIP, STORAGE_KEY, PAIRS, state } = 
             const univ = data && data[0] && data[0].universe;
             const ctxs = data && data[1];
             if (Array.isArray(univ) && Array.isArray(ctxs)) {
-              const idxMap = { BTC_USDT: "BTC", ETH_USDT: "ETH", SOL_USDT: "SOL", HYPE_USDT: "HYPE" };
+              const idxMap = { BTC_USDT: "BTC", ETH_USDT: "ETH", SOL_USDT: "SOL", HYPE_USDT: "HYPE", ZEC_USDT: "ZEC" };
               Object.keys(idxMap).forEach((pair) => {
                 const sym = idxMap[pair];
                 const i = univ.findIndex((u) => u && u.name === sym);
@@ -1288,8 +1292,8 @@ const { DML_CAP_IDR, DML_WARN_IDR, FEE_ROUNDTRIP, STORAGE_KEY, PAIRS, state } = 
 
       async function syncDeepFuturesIntel(notify) {
         const pairs = Object.keys(PAIRS);
-        const binMap = { BTC_USDT: "BTCUSDT", ETH_USDT: "ETHUSDT", SOL_USDT: "SOLUSDT" };
-        const okxMap = { BTC_USDT: "BTC-USDT-SWAP", ETH_USDT: "ETH-USDT-SWAP", SOL_USDT: "SOL-USDT-SWAP" };
+        const binMap = { BTC_USDT: "BTCUSDT", ETH_USDT: "ETHUSDT", SOL_USDT: "SOLUSDT", ZEC_USDT: "ZECUSDT" };
+        const okxMap = { BTC_USDT: "BTC-USDT-SWAP", ETH_USDT: "ETH-USDT-SWAP", SOL_USDT: "SOL-USDT-SWAP", ZEC_USDT: "ZEC-USDT-SWAP" };
 
         await Promise.all(pairs.map(async (pair) => {
           const df = DEEP_FUTURES[pair];
@@ -1385,11 +1389,11 @@ const { DML_CAP_IDR, DML_WARN_IDR, FEE_ROUNDTRIP, STORAGE_KEY, PAIRS, state } = 
 
           // Sensible fallback metrics if CORS blocked
           if (!df.oiUSD) {
-            const baseMap = { BTC_USDT: 28.4e9, ETH_USDT: 14.2e9, SOL_USDT: 4.9e9, HYPE_USDT: 1.85e9 };
+            const baseMap = { BTC_USDT: 28.4e9, ETH_USDT: 14.2e9, SOL_USDT: 4.9e9, HYPE_USDT: 1.85e9, ZEC_USDT: 3.2e8 };
             df.oiUSD = baseMap[pair] || 1e9;
           }
           if (!df.vol24hUSD) {
-            const volMap = { BTC_USDT: 42.1e9, ETH_USDT: 23.6e9, SOL_USDT: 8.7e9, HYPE_USDT: 2.4e9 };
+            const volMap = { BTC_USDT: 42.1e9, ETH_USDT: 23.6e9, SOL_USDT: 8.7e9, HYPE_USDT: 2.4e9, ZEC_USDT: 6.1e8 };
             df.vol24hUSD = volMap[pair] || 1e9;
           }
           df.venues = Array.from(venues);
@@ -1397,15 +1401,15 @@ const { DML_CAP_IDR, DML_WARN_IDR, FEE_ROUNDTRIP, STORAGE_KEY, PAIRS, state } = 
 
         renderDeepFutures();
         if (notify) {
-          logMsg("API", "Deep Futures Intel diperbarui untuk BTC, ETH, SOL, HYPE.");
-          toast("Data mendalam futures BTC/ETH/SOL/HYPE diperbarui.", "ok");
+          logMsg("API", "Deep Futures Intel diperbarui untuk BTC, ETH, SOL, HYPE, ZEC.");
+          toast("Data mendalam futures BTC/ETH/SOL/HYPE/ZEC diperbarui.", "ok");
         }
       }
 
       function renderDeepFutures() {
         const tb = $("deep-futures-tbody");
         if (!tb) return;
-        const order = ["HYPE_USDT", "BTC_USDT", "ETH_USDT", "SOL_USDT"];
+        const order = ["HYPE_USDT", "BTC_USDT", "ETH_USDT", "SOL_USDT", "ZEC_USDT"];
         tb.innerHTML = order.map((pair) => {
           const spec = PAIRS[pair];
           const df = DEEP_FUTURES[pair] || {};
@@ -1458,6 +1462,213 @@ const { DML_CAP_IDR, DML_WARN_IDR, FEE_ROUNDTRIP, STORAGE_KEY, PAIRS, state } = 
         });
       }
 
+
+      const PNL_RANGE_META = {
+        daily: { label: "DAILY", ms: 24 * 3600 * 1000, desc: "Trade 24 jam terakhir (hari ini)." },
+        "7d":  { label: "7 DAYS", ms: 7 * 24 * 3600 * 1000, desc: "Rekap trade 7 hari terakhir." },
+        "1m":  { label: "1 MONTH", ms: 30 * 24 * 3600 * 1000, desc: "Rekap trade 30 hari terakhir." },
+        "90d": { label: "90 DAYS", ms: 90 * 24 * 3600 * 1000, desc: "Rekap trade 90 hari terakhir." },
+        "180d":{ label: "180 DAYS", ms: 180 * 24 * 3600 * 1000, desc: "Rekap trade 180 hari terakhir." },
+        "1y":  { label: "1 YEAR", ms: 365 * 24 * 3600 * 1000, desc: "Rekap trade 1 tahun terakhir." },
+        all:   { label: "ALL TIME", ms: Infinity, desc: "Seluruh riwayat trade yang tersimpan." }
+      };
+
+      function switchPage(page) {
+        const valid = ["home", "pnl", "api"];
+        const target = valid.includes(page) ? page : "home";
+        state.activePage = target;
+        document.querySelectorAll(".page-btn[data-page]").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-page") === target);
+        });
+        valid.forEach((p) => {
+          const el = $("page-" + p);
+          if (el) el.classList.toggle("active", p === target);
+        });
+        if (target === "pnl") {
+          renderPnL();
+        } else if (target === "home") {
+          drawChart();
+        }
+      }
+
+      function getFilteredPnLHistory(rangeKey) {
+        const meta = PNL_RANGE_META[rangeKey] || PNL_RANGE_META.daily;
+        const now = Date.now();
+        const cutoff = meta.ms === Infinity ? 0 : now - meta.ms;
+        return state.history.filter((h) => {
+          if (meta.ms === Infinity) return true;
+          const ts = typeof h.ts === "number" ? h.ts : now;
+          return ts >= cutoff;
+        });
+      }
+
+      function drawPnLChart(rows) {
+        const canvas = $("pnl-canvas");
+        if (!canvas) return;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const w = Math.max(300, Math.floor(rect.width || 600));
+        const h = Math.max(180, Math.floor(rect.height || 260));
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+
+        const chrono = rows.slice().reverse();
+        const pts = [0];
+        let acc = 0;
+        chrono.forEach((r) => {
+          acc += Number(r.netIDR || 0);
+          pts.push(acc);
+        });
+
+        const padL = 68, padR = 16, padT = 18, padB = 24;
+        const cw = w - padL - padR;
+        const ch = h - padT - padB;
+        let minV = Math.min(...pts, 0);
+        let maxV = Math.max(...pts, 0);
+        if (minV === maxV) { minV -= 10000; maxV += 10000; }
+        const span = maxV - minV;
+
+        const yOf = (v) => padT + ((maxV - v) / span) * ch;
+        const xOf = (i) => padL + (pts.length <= 1 ? cw / 2 : (i / (pts.length - 1)) * cw);
+
+        // Grid
+        ctx.strokeStyle = "#eef1f5";
+        ctx.lineWidth = 1;
+        ctx.font = "10px ui-monospace, Menlo, monospace";
+        ctx.fillStyle = "#747d8c";
+        ctx.textAlign = "right";
+        for (let g = 0; g <= 4; g++) {
+          const val = minV + (span * g) / 4;
+          const y = yOf(val);
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(w - padR, y);
+          ctx.stroke();
+          ctx.fillText(Math.round(val).toLocaleString("id-ID"), padL - 6, y + 3);
+        }
+
+        // Zero line
+        const y0 = yOf(0);
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(padL, y0);
+        ctx.lineTo(w - padR, y0);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        if (pts.length < 2) {
+          ctx.fillStyle = "#747d8c";
+          ctx.textAlign = "center";
+          ctx.font = "12px system-ui, sans-serif";
+          ctx.fillText("Belum ada trade pada periode ini", w / 2, h / 2);
+          return;
+        }
+
+        const isUp = acc >= 0;
+        const strokeCol = isUp ? "#2ed573" : "#ff4757";
+        ctx.beginPath();
+        pts.forEach((v, i) => {
+          const x = xOf(i), y = yOf(v);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // Fill under curve
+        ctx.lineTo(xOf(pts.length - 1), y0);
+        ctx.lineTo(xOf(0), y0);
+        ctx.closePath();
+        ctx.fillStyle = isUp ? "rgba(46, 213, 115, 0.14)" : "rgba(255, 71, 87, 0.14)";
+        ctx.fill();
+      }
+
+      function renderPnL() {
+        const rangeKey = state.pnlRange || "daily";
+        const meta = PNL_RANGE_META[rangeKey] || PNL_RANGE_META.daily;
+        const rows = getFilteredPnLHistory(rangeKey);
+
+        if ($("pnl-range-badge")) $("pnl-range-badge").textContent = meta.label;
+        if ($("pnl-sub")) $("pnl-sub").textContent = meta.desc;
+        if ($("pnl-table-cnt")) $("pnl-table-cnt").textContent = rows.length + " baris";
+
+        let netIDR = 0, feeIDR = 0, wins = 0, losses = 0, grossWin = 0, grossLoss = 0, roeSum = 0;
+        let best = rows.length ? Number(rows[0].netIDR || 0) : 0;
+        let worst = rows.length ? Number(rows[0].netIDR || 0) : 0;
+
+        rows.forEach((r) => {
+          const n = Number(r.netIDR || 0);
+          netIDR += n;
+          feeIDR += Number(r.feeIDR || 0);
+          roeSum += Number(r.roePct || 0);
+          if (n >= 0) { wins += 1; grossWin += n; }
+          else { losses += 1; grossLoss += Math.abs(n); }
+          if (n > best) best = n;
+          if (n < worst) worst = n;
+        });
+
+        const wr = rows.length ? (wins / rows.length) * 100 : 0;
+        const avgRoe = rows.length ? roeSum / rows.length : 0;
+        const pf = grossLoss > 0 ? (grossWin / grossLoss).toFixed(2) : (grossWin > 0 ? "∞" : "-");
+        const rate = state.usdIdrRate || 18403;
+
+        if ($("pnl-net-idr")) {
+          $("pnl-net-idr").textContent = fmtIDR(netIDR);
+          $("pnl-net-idr").className = "kpi-val num " + (netIDR >= 0 ? "text-emerald" : "text-rose");
+        }
+        if ($("pnl-net-usd")) $("pnl-net-usd").textContent = "≈ $" + (netIDR / rate).toFixed(2);
+        if ($("pnl-roi-avg")) $("pnl-roi-avg").textContent = "Avg ROE " + (avgRoe >= 0 ? "+" : "") + avgRoe.toFixed(2) + "%";
+        if ($("pnl-win-loss")) $("pnl-win-loss").textContent = wins + "W / " + losses + "L";
+        if ($("pnl-wr")) $("pnl-wr").textContent = wr.toFixed(1) + "%";
+        if ($("pnl-trade-cnt")) $("pnl-trade-cnt").textContent = rows.length + " trade";
+        if ($("pnl-pf")) $("pnl-pf").textContent = "PF " + pf;
+        if ($("pnl-fee-idr")) $("pnl-fee-idr").textContent = fmtIDR(feeIDR);
+        if ($("pnl-fee-usd")) $("pnl-fee-usd").textContent = "≈ $" + (feeIDR / rate).toFixed(2);
+        if ($("pnl-best-idr")) $("pnl-best-idr").textContent = fmtIDR(best);
+        if ($("pnl-worst-idr")) $("pnl-worst-idr").textContent = fmtIDR(worst);
+        if ($("pnl-chart-note")) {
+          $("pnl-chart-note").textContent = rows.length
+            ? rows.length + " trade • Kumulatif " + fmtIDR(netIDR)
+            : "Menunggu data trade selesai...";
+        }
+
+        const tb = $("pnl-tbody");
+        if (tb) {
+          if (!rows.length) {
+            tb.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);">Belum ada trade pada periode ' + meta.label + '.</td></tr>';
+          } else {
+            tb.innerHTML = rows.map((h) => {
+              const dt = h.ts ? new Date(h.ts).toLocaleString("id-ID", { hour12: false }) : h.time;
+              const cls = Number(h.netIDR || 0) >= 0 ? "text-emerald" : "text-rose";
+              const sideCls = h.side === "LONG" ? "text-sky" : "text-rose";
+              return (
+                "<tr>" +
+                  '<td class="num">' + dt + "</td>" +
+                  '<td><strong>' + h.pair + '</strong> <span class="' + sideCls + '">' + h.side + "</span></td>" +
+                  '<td class="r num">' + h.lev + "x</td>" +
+                  '<td class="r num">' + Number(h.entry).toFixed(4) + " → " + Number(h.exit).toFixed(4) + "</td>" +
+                  '<td class="r num">' + fmtIDR(h.feeIDR || 0) + "</td>" +
+                  '<td class="r num ' + cls + '">' + (Number(h.roePct || 0) >= 0 ? "+" : "") + Number(h.roePct || 0).toFixed(2) + "%</td>" +
+                  '<td class="r num ' + cls + '">' + fmtIDR(h.netIDR || 0) + "</td>" +
+                  "<td>" + (h.reason || "Manual") + "</td>" +
+                "</tr>"
+              );
+            }).join("");
+          }
+        }
+
+        document.querySelectorAll(".pnl-tf-btn[data-range]").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-range") === rangeKey);
+        });
+        drawPnLChart(rows);
+      }
+
       function renderAll() {
         renderTickers();
         renderPendingOrders();
@@ -1465,6 +1676,7 @@ const { DML_CAP_IDR, DML_WARN_IDR, FEE_ROUNDTRIP, STORAGE_KEY, PAIRS, state } = 
         renderKPIs();
         renderPositions();
         renderHistory();
+        if (typeof renderPnL === 'function') renderPnL();
         renderSignals();
         updatePythonScript();
         drawChart();
@@ -1713,7 +1925,7 @@ const { DML_CAP_IDR, DML_WARN_IDR, FEE_ROUNDTRIP, STORAGE_KEY, PAIRS, state } = 
         $("btn-import-qc").addEventListener("click", () => {
           const raw = String($("sig-textarea").value || "");
           const found = [];
-          const regex = /(HYPE|BTC|ETH|SOL)[_\s/-]?USDT[^\n\r]{0,120}/gi;
+          const regex = /(HYPE|BTC|ETH|SOL|ZEC)[_\s/-]?USDT[^\n\r]{0,120}/gi;
           let m;
           while ((m = regex.exec(raw)) !== null) {
             const pair = m[1].toUpperCase() + "_USDT";
@@ -1728,7 +1940,7 @@ const { DML_CAP_IDR, DML_WARN_IDR, FEE_ROUNDTRIP, STORAGE_KEY, PAIRS, state } = 
             found.push({ pair, hype, side, entry: spec.price, lev, tp: auto.tp, sl: auto.sl });
           }
           if (!found.length) {
-            toast("Tidak ada pair HYPE/BTC/ETH/SOL terdeteksi di teks.", "warn");
+            toast("Tidak ada pair HYPE/BTC/ETH/SOL/ZEC terdeteksi di teks.", "warn");
             return;
           }
           state.signals = found;
@@ -1847,7 +2059,7 @@ const { DML_CAP_IDR, DML_WARN_IDR, FEE_ROUNDTRIP, STORAGE_KEY, PAIRS, state } = 
           });
         }
 
-        window.addEventListener("resize", drawChart);
+        window.addEventListener("resize", () => { drawChart(); if (state.activePage === "pnl" && typeof renderPnL === "function") renderPnL(); });
       }
 
       window.addEventListener("DOMContentLoaded", () => {
@@ -1862,6 +2074,7 @@ const { DML_CAP_IDR, DML_WARN_IDR, FEE_ROUNDTRIP, STORAGE_KEY, PAIRS, state } = 
             });
           }
           if (typeof syncCapControls === 'function') syncCapControls();
+          if (typeof switchPage === 'function') switchPage(state.activePage || "home");
           logMsg("GUARD", "Terminal v4.14 aktif. Modal 0–Unlimited, TP/SL editable, DML -Rp 100.000.");
           renderAll();
 

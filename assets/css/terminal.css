@@ -389,3 +389,91 @@ tbody tr:last-child td { border-bottom: none; }
   color: #1e90ff;
   border: 1px solid rgba(30, 144, 255, 0.35);
 }
+
+
+/* Page Navigation (Home / PnL / API) */
+.page-nav {
+  background: #f8f9fb;
+  border-bottom: 1px solid var(--border);
+}
+.page-nav-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 6px 16px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.page-btn {
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.page-btn:hover {
+  color: #1e90ff;
+  background: rgba(30, 144, 255, 0.08);
+}
+.page-btn.active {
+  background: #1e90ff;
+  border-color: #1e90ff;
+  color: #ffffff;
+}
+.page-pane {
+  display: none;
+  flex-direction: column;
+  gap: 14px;
+}
+.page-pane.active {
+  display: flex;
+}
+
+/* PnL Page */
+.pnl-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.pnl-tf-btn {
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.pnl-tf-btn:hover { border-color: #1e90ff; color: #1e90ff; }
+.pnl-tf-btn.active {
+  background: #1e90ff;
+  border-color: #1e90ff;
+  color: #ffffff;
+}
+.pnl-chart-wrap {
+  position: relative;
+  width: 100%;
+  height: 260px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+/* API Page */
+.api-page-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .api-page-grid { grid-template-columns: 1fr; }
+}

@@ -16,7 +16,7 @@
         <div class="brand-logo">By Jati</div>
         <div>
           <h1>By Jati Quantcept Auto-Trade Terminal</h1>
-          <p>v4.17 • Limit + Chase • Focus BTC/ETH/SOL/HYPE • Modal 0–Unlimited • Deep Futures</p>
+          <p>v4.17 • Limit + Chase • Focus BTC/ETH/SOL/HYPE/ZEC • Modal 0–Unlimited • Deep Futures</p>
         </div>
       </div>
       <div class="header-actions">
@@ -31,7 +31,15 @@
     </div>
   </header>
 
+  <nav class="page-nav" aria-label="Navigasi Halaman">
+    <div class="page-nav-inner">
+      <button class="page-btn active" data-page="home" type="button">Home</button>
+      <button class="page-btn" data-page="pnl" type="button">PnL</button>
+      <button class="page-btn" data-page="api" type="button">API</button>
+    </div>
+  </nav>
   <main class="shell">
+    <div id="page-home" class="page-pane active">
     <section class="ticker-strip" aria-label="Harga Crypto">
       <button class="ticker-btn active" data-pair="HYPE_USDT" type="button">
         <div class="ticker-top"><span>HYPE_USDT 🔥</span><span class="pill amber" style="padding:1px 6px;font-size:10px;">HYPE 92</span></div>
@@ -56,6 +64,12 @@
         <div id="tpx-SOL_USDT" class="ticker-px num">$57.78</div>
         <div class="ticker-sub num"><span id="tidr-SOL_USDT">Rp 1.063.325</span><span id="tsrc-SOL_USDT">DEF</span></div>
         <div id="tmeta-SOL_USDT" class="ticker-sub num" style="color:var(--text-secondary);"><span>Size: 0.6923</span><span>M: Rp 147.224</span></div>
+      </button>
+      <button class="ticker-btn" data-pair="ZEC_USDT" type="button">
+        <div class="ticker-top"><span>ZEC_USDT</span><span>Min $5</span></div>
+        <div id="tpx-ZEC_USDT" class="ticker-px num">$42.50</div>
+        <div class="ticker-sub num"><span id="tidr-ZEC_USDT">Rp 782.128</span><span id="tsrc-ZEC_USDT">DEF</span></div>
+        <div id="tmeta-ZEC_USDT" class="ticker-sub num" style="color:var(--text-secondary);"><span>Size: 0.9412</span><span>M: Rp 147.224</span></div>
       </button>
 
     </section>
@@ -189,7 +203,7 @@
           <div id="pane-analytics" class="tab-pane">
             <div class="row-between">
               <div>
-                <h3 class="card-title" style="font-size:13px;">Intelijen Futures Mendalam (BTC, ETH, SOL, HYPE)</h3>
+                <h3 class="card-title" style="font-size:13px;">Intelijen Futures Mendalam (BTC, ETH, SOL, HYPE, ZEC)</h3>
                 <p class="card-sub">Open Interest, Volume 24h, Mark vs Index Basis, Funding Rate, Long/Short Ratio & Orderbook Imbalance.</p>
               </div>
               <button id="btn-sync-deep" class="btn btn-sm btn-emerald" type="button">Refresh Deep Futures</button>
@@ -427,6 +441,101 @@
             <button id="btn-close-all" class="btn btn-sm btn-rose" type="button">Tutup Darurat</button>
           </div>
         </div>
+          <label style="display:flex;align-items:center;gap:6px;margin:8px 0 0;color:var(--amber);cursor:pointer;">
+            <input id="chk-gate-live-exec" type="checkbox" style="width:auto;" />
+            Kirim Order Asli ke Gate.com (via Proxy)
+          </label>
+          <div class="row-between" style="margin-top:8px;margin-bottom:0;">
+            <button id="btn-test-api" class="btn btn-sm" type="button">Tes Koneksi & Akun</button>
+            <span style="font-size:10px;color:var(--text-muted);">Sign di server lokal</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div><!-- /#page-home -->
+
+    <div id="page-pnl" class="page-pane">
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <h2 class="card-title">Ringkasan PnL & Performa Trading</h2>
+            <p id="pnl-sub" class="card-sub">Rekap keuntungan/kerugian terealisasi berdasarkan rentang waktu.</p>
+          </div>
+          <div class="pnl-toolbar" role="tablist" aria-label="Rentang Waktu PnL">
+            <button class="pnl-tf-btn active" data-range="daily" type="button">Daily</button>
+            <button class="pnl-tf-btn" data-range="7d" type="button">7 Days</button>
+            <button class="pnl-tf-btn" data-range="1m" type="button">1 Month</button>
+            <button class="pnl-tf-btn" data-range="90d" type="button">90 Days</button>
+            <button class="pnl-tf-btn" data-range="180d" type="button">180 Days</button>
+            <button class="pnl-tf-btn" data-range="1y" type="button">1 Year</button>
+            <button class="pnl-tf-btn" data-range="all" type="button">All Time</button>
+          </div>
+        </div>
+
+        <section class="kpi-grid" style="margin-top:8px;">
+          <div class="card">
+            <div class="kpi-head"><span>Net PnL (Periode)</span><span id="pnl-range-badge" class="pill sky num">DAILY</span></div>
+            <div id="pnl-net-idr" class="kpi-val num text-emerald">Rp 0</div>
+            <div class="kpi-foot num"><span id="pnl-net-usd">≈ $0.00</span><span id="pnl-roi-avg">Avg ROE 0.00%</span></div>
+          </div>
+          <div class="card">
+            <div class="kpi-head"><span>Win Rate</span><span id="pnl-win-loss" class="num">0W / 0L</span></div>
+            <div id="pnl-wr" class="kpi-val num">0.0%</div>
+            <div class="kpi-foot num"><span id="pnl-trade-cnt">0 trade</span><span id="pnl-pf">PF -</span></div>
+          </div>
+          <div class="card">
+            <div class="kpi-head"><span>Total Fee</span><span class="pill num">Round-trip</span></div>
+            <div id="pnl-fee-idr" class="kpi-val num">Rp 0</div>
+            <div class="kpi-foot num"><span id="pnl-fee-usd">≈ $0.00</span><span>Est. maker/taker</span></div>
+          </div>
+          <div class="card">
+            <div class="kpi-head"><span>Best / Worst Trade</span><span class="num text-sky">Net IDR</span></div>
+            <div id="pnl-best-idr" class="kpi-val num text-emerald">Rp 0</div>
+            <div class="kpi-foot num"><span>Worst:</span><span id="pnl-worst-idr" class="text-rose">Rp 0</span></div>
+          </div>
+        </section>
+
+        <div style="margin-top:14px;">
+          <div class="row-between" style="margin-bottom:6px;">
+            <h3 class="card-title" style="font-size:13px;">Kurva Kumulatif PnL (IDR)</h3>
+            <span id="pnl-chart-note" class="num" style="font-size:11px;color:var(--text-secondary);">Menunggu data trade selesai...</span>
+          </div>
+          <div class="pnl-chart-wrap">
+            <canvas id="pnl-canvas"></canvas>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <div class="row-between" style="margin-bottom:6px;">
+            <h3 class="card-title" style="font-size:13px;">Riwayat Trade dalam Periode</h3>
+            <span id="pnl-table-cnt" class="pill num">0 baris</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal / Waktu</th>
+                  <th>Pair / Side</th>
+                  <th class="r">Lev</th>
+                  <th class="r">Entry → Exit</th>
+                  <th class="r">Fee</th>
+                  <th class="r">ROE %</th>
+                  <th class="r">Net PnL</th>
+                  <th>Alasan</th>
+                </tr>
+              </thead>
+              <tbody id="pnl-tbody">
+                <tr><td colspan="8" style="text-align:center;color:var(--text-muted);">Belum ada trade pada periode ini.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div><!-- /#page-pnl -->
+
+    <div id="page-api" class="page-pane">
+      <div class="api-page-grid">
+
 
         <div class="card">
           <div class="row-between">
@@ -456,8 +565,23 @@
             <span style="font-size:10px;color:var(--text-muted);">Sign di server lokal</span>
           </div>
         </div>
+        <div class="card">
+          <div class="row-between">
+            <h2 class="card-title">Panduan Koneksi Gate.io Proxy</h2>
+            <span class="pill sky">Local HMAC SHA-512</span>
+          </div>
+          <div class="notice" style="margin-bottom:10px;">
+            API Key & Secret tidak dikirim langsung ke browser saat eksekusi live. Pastikan proxy lokal berjalan di <strong>http://127.0.0.1:8787</strong> menggunakan <code>server.py</code>.
+          </div>
+          <ol style="margin:0;padding-left:18px;font-size:12px;color:var(--text-secondary);line-height:1.7;">
+            <li>Isi <code>GATE_API_KEY</code> dan <code>GATE_API_SECRET</code> di file <code>.env</code> atau di form sebelah.</li>
+            <li>Jalankan proxy lokal: <code>./run_gate_proxy.sh</code> (atau <code>python server.py</code>).</li>
+            <li>Klik tombol <strong>Tes Koneksi & Akun</strong> untuk memastikan status terhubung.</li>
+            <li>Centang <strong>Kirim Order Asli ke Gate.com (via Proxy)</strong> hanya saat siap eksekusi live.</li>
+          </ol>
+        </div>
       </div>
-    </section>
+    </div><!-- /#page-api -->
   </main>
   <script src="assets/js/state.js"></script>
   <script src="assets/js/gate-client.js"></script>
